@@ -17,7 +17,8 @@ const Checkout = () => {
     const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null)
     const [isProcessing, setIsProcessing] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const [orderId, setOrderId] = useState<string | null>(null)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [_orderId, setOrderId] = useState<string | null>(null)
 
     const subtotal = getTotalAmount()
     const taxRate = 0.05 // 5% tax

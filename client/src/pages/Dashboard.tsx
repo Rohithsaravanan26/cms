@@ -72,13 +72,14 @@ const Dashboard = () => {
         }
     }
 
-    const fetchActiveOrders = async () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const _fetchActiveOrders = async () => {
         if (!user?.id) return
 
         try {
             const ordersData = await orderService.getActiveOrders(user.id)
             setActiveOrders(ordersData)
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Failed to refresh active orders:', err)
         }
     }

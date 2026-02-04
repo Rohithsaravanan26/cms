@@ -58,7 +58,7 @@ const QRScanner = () => {
 
     const startCamera = async () => {
         console.log('=== STARTING CAMERA ===')
-        
+
         // Stop any existing camera first
         if (html5QrCodeRef.current) {
             console.log('Cleaning up existing scanner...')
@@ -73,16 +73,16 @@ const QRScanner = () => {
             }
             html5QrCodeRef.current = null
         }
-        
+
         setCameraActive(true)
-        
+
         // Wait for the DOM to update
         await new Promise(resolve => setTimeout(resolve, 100))
-        
+
         try {
             const element = document.getElementById(qrCodeRegionId)
             console.log('QR reader element:', element)
-            
+
             if (!element) {
                 console.error('QR reader element not found in DOM')
                 setCameraActive(false)
@@ -95,30 +95,30 @@ const QRScanner = () => {
             if (!basicAccessWorks) {
                 setCameraActive(false)
                 alert('Basic camera access failed. Please check:\n' +
-                      '1. Camera is not being used by another app\n' +
-                      '2. Camera permissions are granted\n' +
-                      '3. Your device has a working camera')
+                    '1. Camera is not being used by another app\n' +
+                    '2. Camera permissions are granted\n' +
+                    '3. Your device has a working camera')
                 return
             }
 
             console.log('Step 2: Checking camera permission...')
             const permissionStatus = await checkCameraPermission()
             console.log('Permission status:', permissionStatus)
-            
+
             if (permissionStatus === 'denied') {
                 setCameraActive(false)
                 alert('Camera permission was previously denied. Please enable camera access in your browser settings:\n\n' +
-                      '1. Click the lock/info icon in the address bar\n' +
-                      '2. Find Camera permissions\n' +
-                      '3. Change to "Allow"\n' +
-                      '4. Refresh the page and try again')
+                    '1. Click the lock/info icon in the address bar\n' +
+                    '2. Find Camera permissions\n' +
+                    '3. Change to "Allow"\n' +
+                    '4. Refresh the page and try again')
                 return
             }
 
             console.log('Step 3: Getting available cameras...')
             const devices = await Html5Qrcode.getCameras()
             console.log('Devices found:', devices)
-            
+
             if (!devices || devices.length === 0) {
                 console.error('No cameras found')
                 setCameraActive(false)
@@ -131,10 +131,10 @@ const QRScanner = () => {
             console.log('Step 4: Initializing Html5Qrcode...')
             html5QrCodeRef.current = new Html5Qrcode(qrCodeRegionId)
             console.log('Html5Qrcode initialized')
-            
+
             const config = {
                 fps: 10,
-                qrbox: function(viewfinderWidth: number, viewfinderHeight: number) {
+                qrbox: function (viewfinderWidth: number, viewfinderHeight: number) {
                     // Make the QR box 70% of the smaller dimension
                     const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
                     const qrboxSize = Math.floor(minEdgeSize * 0.7);
@@ -166,11 +166,11 @@ const QRScanner = () => {
             console.error('Error name:', err.name)
             console.error('Error message:', err.message)
             console.error('Full error:', err)
-            
+
             setCameraActive(false)
-            
+
             let errorMessage = 'Unable to access camera. '
-            
+
             if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
                 errorMessage += 'Camera permission was denied. Please allow camera access in your browser settings and try again.'
             } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
@@ -184,10 +184,10 @@ const QRScanner = () => {
             } else {
                 errorMessage += err.message || 'Please check camera permissions.'
             }
-            
+
             console.error('Showing alert:', errorMessage)
             alert(errorMessage)
-            
+
             if (html5QrCodeRef.current) {
                 try {
                     console.log('Cleaning up Html5Qrcode...')
@@ -205,23 +205,24 @@ const QRScanner = () => {
         verifyOrder(decodedText)
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const onScanError = (_errorMessage: string) => {
         // Ignore scan errors (happens continuously while scanning)
     }
 
     const stopCamera = async () => {
         console.log('=== STOPPING CAMERA ===')
-        
+
         if (html5QrCodeRef.current) {
             try {
                 const state = await html5QrCodeRef.current.getState()
                 console.log('Scanner state:', state)
-                
+
                 if (state === 2) { // Scanner is running
                     console.log('Stopping scanner...')
                     await html5QrCodeRef.current.stop()
                 }
-                
+
                 console.log('Clearing scanner...')
                 await html5QrCodeRef.current.clear()
                 html5QrCodeRef.current = null
@@ -230,7 +231,7 @@ const QRScanner = () => {
                 console.error('Error stopping camera:', err)
             }
         }
-        
+
         // Additional cleanup: Stop all video tracks manually
         const videoElements = document.querySelectorAll('#qr-reader video')
         videoElements.forEach((video: any) => {
@@ -243,14 +244,14 @@ const QRScanner = () => {
                 video.srcObject = null
             }
         })
-        
+
         setCameraActive(false)
         console.log('✅ Camera fully stopped')
     }
 
     const verifyOrder = async (validationToken: string) => {
         if (scanning) return
-        
+
         setScanning(true)
         setResult(null)
 
@@ -332,7 +333,7 @@ const QRScanner = () => {
                     display: none !important;
                 }
             `}</style>
-            
+
             <div className="mb-4 sm:mb-6">
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-1 sm:mb-2">QR Code Scanner</h1>
                 <p className="text-xs sm:text-sm text-gray-600">Scan customer QR codes to verify and complete orders</p>
@@ -352,7 +353,7 @@ const QRScanner = () => {
                                 <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-1 sm:mb-2">Ready to Scan</h2>
                                 <p className="text-xs sm:text-sm text-gray-600">Click the button below to open camera and scan customer QR codes</p>
                             </div>
-                            
+
                             <button
                                 onClick={startCamera}
                                 className="px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-semibold text-base sm:text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center space-x-2 sm:space-x-3 mx-auto min-h-[44px]"
@@ -425,9 +426,8 @@ const QRScanner = () => {
 
                 {/* Result Display */}
                 {result && (
-                    <div className={`rounded-lg shadow-lg p-6 ${
-                        result.success ? 'bg-green-50 border-2 border-green-500' : 'bg-red-50 border-2 border-red-500'
-                    }`}>
+                    <div className={`rounded-lg shadow-lg p-6 ${result.success ? 'bg-green-50 border-2 border-green-500' : 'bg-red-50 border-2 border-red-500'
+                        }`}>
                         <div className="flex items-start space-x-4">
                             <div className={`flex-shrink-0 ${result.success ? 'text-green-600' : 'text-red-600'}`}>
                                 {result.success ? (
@@ -437,9 +437,8 @@ const QRScanner = () => {
                                 )}
                             </div>
                             <div className="flex-1">
-                                <h3 className={`text-xl font-bold mb-2 ${
-                                    result.success ? 'text-green-800' : 'text-red-800'
-                                }`}>
+                                <h3 className={`text-xl font-bold mb-2 ${result.success ? 'text-green-800' : 'text-red-800'
+                                    }`}>
                                     {result.success ? 'Success!' : 'Verification Failed'}
                                 </h3>
                                 <p className={`mb-4 ${result.success ? 'text-green-700' : 'text-red-700'}`}>

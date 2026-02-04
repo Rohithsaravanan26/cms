@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import api from '../../services/api'
-import { CheckCircleIcon, XCircleIcon, QrCodeIcon, CameraIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { CheckCircleIcon, XCircleIcon, XMarkIcon } from '@heroicons/react/24/outline'
 
 interface ScanResult {
     success: boolean
@@ -26,7 +26,7 @@ const QRScannerEnhanced = () => {
     useEffect(() => {
         // Auto-start camera when component mounts
         startCamera()
-        
+
         return () => {
             stopCamera()
         }
@@ -37,12 +37,12 @@ const QRScannerEnhanced = () => {
             const mediaStream = await navigator.mediaDevices.getUserMedia({
                 video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
             })
-            
+
             if (videoRef.current) {
                 videoRef.current.srcObject = mediaStream
                 await videoRef.current.play()
             }
-            
+
             setStream(mediaStream)
             setCameraActive(true)
             startScanning()
@@ -82,11 +82,11 @@ const QRScannerEnhanced = () => {
             context.drawImage(video, 0, 0, canvas.width, canvas.height)
 
             const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
-            
+
             // Simple QR code detection using contrast analysis
             // This is a basic implementation - for production, use a proper QR library
             const code = detectQRCode(imageData)
-            
+
             if (code) {
                 handleQRCodeDetected(code)
             }
@@ -94,7 +94,8 @@ const QRScannerEnhanced = () => {
     }
 
     // Basic QR code detection (simplified - in production use jsQR or similar)
-    const detectQRCode = (imageData: ImageData): string | null => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const detectQRCode = (_imageData: ImageData): string | null => {
         // This is a placeholder - you would use a proper QR detection library here
         // For now, we'll just return null and rely on manual input
         return null
@@ -105,9 +106,10 @@ const QRScannerEnhanced = () => {
         await verifyOrder(code)
     }
 
-    const handleManualScan = async (e: React.FormEvent) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const _handleManualScan = async (e: React.FormEvent) => {
         e.preventDefault()
-        
+
         if (!manualCode.trim()) return
 
         await verifyOrder(manualCode.trim())
@@ -162,7 +164,7 @@ const QRScannerEnhanced = () => {
                                 style={{ maxHeight: '60vh' }}
                             />
                             <canvas ref={canvasRef} className="hidden" />
-                            
+
                             {/* Scanning overlay */}
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <div className="w-64 h-64 border-4 border-blue-500 rounded-lg relative">
@@ -205,9 +207,8 @@ const QRScannerEnhanced = () => {
 
                 {/* Result Display */}
                 {result && (
-                    <div className={`rounded-lg shadow-lg p-6 ${
-                        result.success ? 'bg-green-50 border-2 border-green-500' : 'bg-red-50 border-2 border-red-500'
-                    }`}>
+                    <div className={`rounded-lg shadow-lg p-6 ${result.success ? 'bg-green-50 border-2 border-green-500' : 'bg-red-50 border-2 border-red-500'
+                        }`}>
                         <div className="flex items-start space-x-4">
                             <div className={`flex-shrink-0 ${result.success ? 'text-green-600' : 'text-red-600'}`}>
                                 {result.success ? (
@@ -217,9 +218,8 @@ const QRScannerEnhanced = () => {
                                 )}
                             </div>
                             <div className="flex-1">
-                                <h3 className={`text-xl font-bold mb-2 ${
-                                    result.success ? 'text-green-800' : 'text-red-800'
-                                }`}>
+                                <h3 className={`text-xl font-bold mb-2 ${result.success ? 'text-green-800' : 'text-red-800'
+                                    }`}>
                                     {result.success ? 'Success!' : 'Verification Failed'}
                                 </h3>
                                 <p className={`mb-4 ${result.success ? 'text-green-700' : 'text-red-700'}`}>

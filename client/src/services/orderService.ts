@@ -1,5 +1,5 @@
 import api from './api'
-import { Order, DigitalBill, CartItem } from '../types'
+import { Order, DigitalBill } from '../types'
 
 export const orderService = {
   async createOrder(userId: string, paymentId: string): Promise<Order> {
@@ -25,7 +25,7 @@ export const orderService = {
     if (filters?.startDate) params.append('startDate', filters.startDate)
     if (filters?.endDate) params.append('endDate', filters.endDate)
     if (filters?.vendorId) params.append('vendorId', filters.vendorId)
-    
+
     const response = await api.get(`/order-history/${userId}?${params.toString()}`)
     return response.data.data
   },

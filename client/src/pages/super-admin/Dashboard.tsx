@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Building2, Users, Store, TrendingUp, ShoppingCart, Wallet, CheckCircle, Activity, ArrowUpRight, ArrowRight } from 'lucide-react'
+import { Building2, Users, Store, TrendingUp, ShoppingCart, Wallet, CheckCircle, Activity, ArrowUpRight } from 'lucide-react'
 import { api } from '../../services/api'
 import { useNavigate } from 'react-router-dom'
 
@@ -33,9 +33,10 @@ const MainAdminDashboard = () => {
             } else {
                 setError('Failed to load statistics')
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Failed to fetch platform stats:', error)
-            setError(error.response?.data?.error?.message || 'Failed to load statistics')
+            const err = error as { response?: { data?: { error?: { message?: string } } } }
+            setError(err.response?.data?.error?.message || 'Failed to load statistics')
         } finally {
             setIsLoading(false)
         }
@@ -55,7 +56,7 @@ const MainAdminDashboard = () => {
         return (
             <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
                 <p className="text-red-600 font-medium mb-4">{error}</p>
-                <button 
+                <button
                     onClick={fetchPlatformStats}
                     className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                 >
@@ -80,8 +81,8 @@ const MainAdminDashboard = () => {
 
             {/* Primary Stats Grid - Key Performance Indicators */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                 {/* Revenue Card */}
-                 <div className="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                {/* Revenue Card */}
+                <div className="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
                     <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                         <TrendingUp className="w-24 h-24" />
                     </div>
@@ -126,8 +127,8 @@ const MainAdminDashboard = () => {
                     <h3 className="text-3xl font-bold text-gray-900 mt-1">{stats?.totalVendors || 0}</h3>
                 </div>
 
-                 {/* Payment Volume Card */}
-                 <div className="group bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                {/* Payment Volume Card */}
+                <div className="group bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
                     <div className="flex justify-between items-start mb-4">
                         <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
                             <Activity className="w-6 h-6" />
@@ -189,13 +190,13 @@ const MainAdminDashboard = () => {
                         <p className="text-gray-400 mt-2 max-w-lg">Add new institutions, manage configurations, or review audit logs directly from here.</p>
                     </div>
                     <div className="flex gap-4">
-                        <button 
+                        <button
                             onClick={() => navigate('/main-admin/organizations')}
                             className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl font-medium transition-colors shadow-lg shadow-indigo-900/20"
                         >
                             Manage Organizations
                         </button>
-                        <button 
+                        <button
                             onClick={() => navigate('/main-admin/audit-logs')}
                             className="px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-xl font-medium transition-colors"
                         >

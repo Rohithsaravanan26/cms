@@ -6,11 +6,11 @@ dotenv.config();
 // Determine SSL configuration based on environment
 const getSSLConfig = () => {
   const sslEnabled = process.env.DB_SSL === 'true';
-  
+
   if (!sslEnabled) {
     return false;
   }
-  
+
   // For Render.com and other cloud providers that require SSL
   // rejectUnauthorized: false allows self-signed certificates
   return {
@@ -25,10 +25,11 @@ const poolConfig: PoolConfig = {
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD,
   ssl: getSSLConfig(),
-  max: 10, // Reduced for free tier
+  // Serverless-optimized settings
+  max: process.env.VERCEL ? 1 : 10, // Single connection for serverless
   min: 0, // Allow pool to scale down to 0
-  idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-  connectionTimeoutMillis: 120000, // 2 minutes for free tier wake-up
+  idleTimeoutMillis: process.env.VERCEL ? 10000 : 30000, // Faster cleanup for serverless
+  connectionTimeoutMillis: 10000, // 10 seconds for faster cold starts
   // Additional settings for better reliability
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
@@ -86,21 +87,21 @@ export const query = async (text: string, params?: any[]) => {
   try {
     const result = await pool.query(text, params);
     const duration = Date.now() - start;
-    
+
     // Only log in development to avoid cluttering production logs
     if (process.env.NODE_ENV === 'development') {
-      console.log('Executed query', { 
-        text: text.substring(0, 100) + (text.length > 100 ? '...' : ''), 
-        duration: `${duration}ms`, 
-        rows: result.rowCount 
+      console.log('Executed query', {
+        text: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
+        duration: `${duration}ms`,
+        rows: result.rowCount
       });
     }
-    
+
     return result;
   } catch (error) {
-    console.error('Query error:', { 
-      text: text.substring(0, 100) + (text.length > 100 ? '...' : ''), 
-      error: error instanceof Error ? error.message : error 
+    console.error('Query error:', {
+      text: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
+      error: error instanceof Error ? error.message : error
     });
     throw error;
   }

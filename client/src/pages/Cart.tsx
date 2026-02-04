@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cartStore'
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react'
-import LoadingSpinner from '../components/LoadingSpinner'
 
 const Cart = () => {
     const navigate = useNavigate()
